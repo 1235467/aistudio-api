@@ -275,8 +275,14 @@ def resolve_timezone() -> str:
 _UNSET: object = object()
 
 
+def _load_listen_host() -> str:
+    raw = (os.getenv("AISTUDIO_HOST") or "").strip()
+    return raw or "127.0.0.1"
+
+
 @dataclass(slots=True)
 class Settings:
+    host: str = _load_listen_host()
     port: int = int(os.getenv("AISTUDIO_PORT", "8080"))
     tmp_dir: str = os.getenv("AISTUDIO_TMP_DIR", tempfile.gettempdir())
     web_password: str | None = _load_web_password()

@@ -213,6 +213,7 @@ Open `http://localhost:8080` in your browser to access the Web Console.
 | Variable | Type | Default | Description |
 |---|---|---|---|
 | `AISTUDIO_PORT` | int | `8080` | HTTP service listening port |
+| `AISTUDIO_HOST` | string | `127.0.0.1` | HTTP service listen address (also `--host`; set `0.0.0.0` to expose on LAN/public) |
 | `AISTUDIO_WEB_PASSWORD` | string | `""` | Web Console access password (also checks `AISTUDIO_ADMIN_PASSWORD`) |
 | `AISTUDIO_PROXY` | string | `""` | Outbound proxy URL (`http://`, `https://`, or `socks5://`) |
 | `AISTUDIO_DATA_DIR` | string | `data/` | Main data directory for persistent files (`/app/data` in Docker) |

@@ -7,8 +7,17 @@ PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 cd "$PROJECT_ROOT"
 
 PORT="${AISTUDIO_PORT:-8080}"
+HOST="${AISTUDIO_HOST:-127.0.0.1}"
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    --host)
+      if [ "$#" -lt 2 ] || [ -z "${2:-}" ]; then
+        echo "错误: --host 需要指定监听地址" >&2
+        exit 1
+      fi
+      HOST="$2"
+      shift 2
+      ;;
     --port)
       if [ "$#" -lt 2 ] || [ -z "${2:-}" ]; then
         echo "错误: --port 需要指定端口号" >&2
@@ -18,7 +27,7 @@ while [ "$#" -gt 0 ]; do
       shift 2
       ;;
     -h|--help)
-      echo "用法: bash start.sh [--port 8080]"
+      echo "用法: bash start.sh [--host 127.0.0.1] [--port 8080]"
       exit 0
       ;;
     *)
@@ -61,5 +70,5 @@ else
   done
 fi
 
-echo "[start] 正在启动 aistudio-api (端口: ${PORT}, 管理面板: http://localhost:${PORT})..."
-exec uv run --no-sync python main.py server --port "${PORT}"
+echo "[start] 正在启动 aistudio-api (监听: ${HOST}:${PORT}, 管理面板: http://localhost:${PORT})..."
+exec uv run --no-sync python main.py server --host "${HOST}" --port "${PORT}"

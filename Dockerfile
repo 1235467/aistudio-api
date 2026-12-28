@@ -75,4 +75,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
 
 # Container entrypoint and default command
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
-CMD ["python3", "main.py", "server", "--port", "8080"]
+CMD ["python3", "main.py", "server", "--host", "0.0.0.0", "--port", "8080"]

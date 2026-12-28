@@ -10,6 +10,7 @@ services:
       - ./config.yaml:/app/config.yaml  # Model configuration file
       - ./.env:/app/.env:ro        # Environment config (read-only)
     environment:
+      - AISTUDIO_HOST=0.0.0.0
       - AISTUDIO_PORT=8080
       - AISTUDIO_DATA_DIR=/app/data
       - AISTUDIO_ACCOUNTS_DIR=/app/data/accounts

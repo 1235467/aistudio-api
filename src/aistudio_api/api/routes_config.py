@@ -51,6 +51,7 @@ async def get_system_config() -> dict[str, object]:
 
     signer_proc = get_signer_process()
     return {
+        "host": settings.host,
         "port": settings.port,
         "signer_mode": "local_ipc",
         "signer_ready": is_signer_binary_ready(),

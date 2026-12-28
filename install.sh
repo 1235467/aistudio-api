@@ -10,6 +10,7 @@ cd "$PROJECT_ROOT"
 START_AFTER=0
 FORCE_DEPS=0
 RUN_TESTS=0
+HOST="127.0.0.1"
 PORT="8080"
 PROXY_ARG=()
 
@@ -26,6 +27,14 @@ while [ "$#" -gt 0 ]; do
     --test)
       RUN_TESTS=1
       shift
+      ;;
+    --host)
+      if [ "$#" -lt 2 ] || [ -z "${2:-}" ]; then
+        echo "错误: --host 需要指定监听地址" >&2
+        exit 1
+      fi
+      HOST="$2"
+      shift 2
       ;;
     --port)
       if [ "$#" -lt 2 ] || [ -z "${2:-}" ]; then
@@ -50,6 +59,7 @@ while [ "$#" -gt 0 ]; do
   --rebuild        强制重新下载依赖并编译本地签名器
   --test           运行 Go + Python 测试验证
   --port <端口>    配合 --start 使用，指定监听端口 (默认 8080)
+  --host <地址>    配合 --start 使用，指定监听地址 (默认 127.0.0.1)
   --proxy <URL>    指定下载代理 (如 http://127.0.0.1:7890)
 EOF
       exit 0
@@ -104,5 +114,5 @@ echo "=================================================================="
 echo ""
 
 if [ "$START_AFTER" -eq 1 ]; then
-  exec bash "${PROJECT_ROOT}/start.sh" --port "$PORT"
+  exec bash "${PROJECT_ROOT}/start.sh" --host "$HOST" --port "$PORT"
 fi

@@ -237,15 +237,25 @@ async def root_index():
 
 def main():
     parser = argparse.ArgumentParser(description="AI Studio API Server")
+    parser.add_argument("--host", default=settings.host)
     parser.add_argument("--port", type=int, default=settings.port)
     args = parser.parse_args()
 
     import uvicorn
 
-    logger.info("启动服务: 监听端口=%d, 日志级别=%s", args.port, get_log_level())
+    # 让启动日志与 /config 反映命令行实际绑定值
+    settings.host = args.host
+    settings.port = args.port
+
+    logger.info(
+        "启动服务: 监听地址=%s, 端口=%d, 日志级别=%s",
+        args.host,
+        args.port,
+        get_log_level(),
+    )
     uvicorn.run(
         app,
-        host="0.0.0.0",
+        host=args.host,
         port=args.port,
         log_level=get_log_level().lower(),
         log_config=None,

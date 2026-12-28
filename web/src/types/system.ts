@@ -1,4 +1,5 @@
 export interface SystemConfig {
+  host?: string
   port: number
   signer_mode?: string
   signer_ready?: boolean
