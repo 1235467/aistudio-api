@@ -125,3 +125,20 @@ def test_require_web_auth_rejects_html_accept_spoofing(monkeypatch):
     with pytest.raises(HTTPException) as exc_info:
         require_web_auth(req_spoof)
     assert exc_info.value.status_code == 401
+
+
+def test_ensure_web_password_refuses_startup_when_unset(monkeypatch):
+    """未设置管理密码时必须拒绝启动，且不会自动生成密码。"""
+    from aistudio_api.api.app import ensure_web_password
+
+    monkeypatch.setattr(settings, "web_password", None)
+    with pytest.raises(SystemExit):
+        ensure_web_password()
+    assert settings.web_password is None
+
+
+def test_ensure_web_password_allows_startup_when_set(monkeypatch):
+    from aistudio_api.api.app import ensure_web_password
+
+    monkeypatch.setattr(settings, "web_password", "some-secret")
+    ensure_web_password()

@@ -130,6 +130,13 @@ cd aistudio-api
 .\start.bat
 ```
 
+启动前需设置管理控制台密码（必填，未设置会拒绝启动）：
+
+```bat
+set AISTUDIO_WEB_PASSWORD=your-secret
+.\start.bat
+```
+
 服务启动后，浏览器访问 **`http://localhost:8080`** 进入管理控制台。
 
 ---
@@ -140,10 +147,10 @@ cd aistudio-api
 git clone https://github.com/DeconstructedCube/aistudio-api.git
 cd aistudio-api
 bash install.sh
-bash start.sh
+AISTUDIO_WEB_PASSWORD=your-secret bash start.sh
 ```
 
-> 支持常用参数：`bash install.sh --start`（安装后直接启动）、`bash install.sh --proxy http://127.0.0.1:7890`（指定代理）、`bash install.sh --rebuild`（强制重新下载依赖并重编）。
+> 支持常用参数：`bash install.sh --start`（安装后直接启动）、`bash install.sh --proxy http://127.0.0.1:7890`（指定代理）、`bash install.sh --rebuild`（强制重新下载依赖并重编）。`AISTUDIO_WEB_PASSWORD` 必填，不会自动生成。
 
 服务启动后，浏览器访问 **`http://localhost:8080`** 进入管理控制台。
 
@@ -152,13 +159,14 @@ bash start.sh
 ### Docker 部署
 
 > [!NOTE]
-> 本项目 `Dockerfile` 采用多阶段构建，在镜像构建时会**全自动下载依赖并编译** `waa-signer` 二进制服务内置于容器内，容器启动时自动拉起本地原生签名引擎，开箱即用，无需手动构建。
+> 本项目 `Dockerfile` 采用多阶段构建，在镜像构建时会**全自动下载依赖并编译** `waa-signer` 二进制服务内置于容器内，容器启动时自动拉起本地原生签名引擎，开箱即用，无需手动构建。启动时必须传入 `AISTUDIO_WEB_PASSWORD`，未设置时容器会拒绝启动且不会自动生成密码。
 
 ```bash
 docker run -d \
   --name aistudio-api \
   --restart unless-stopped \
   -p 8080:8080 \
+  -e AISTUDIO_WEB_PASSWORD=your-secret \
   -v aistudio-api-data:/app/data \
   ghcr.io/deconstructedcube/aistudio-api:latest
 ```
@@ -215,7 +223,7 @@ docker compose up -d
 |---|---|---|---|
 | `AISTUDIO_PORT` | int | `8080` | API 服务监听端口 |
 | `AISTUDIO_HOST` | string | `127.0.0.1` | API 服务监听地址（也可用 `--host` 指定；需要局域网/公网访问时设为 `0.0.0.0`） |
-| `AISTUDIO_WEB_PASSWORD` | string | `""` | Web 控制台访问密码（亦可设置 `AISTUDIO_ADMIN_PASSWORD`） |
+| `AISTUDIO_WEB_PASSWORD` | string | `""`（必填） | Web 控制台访问密码（亦可设置 `AISTUDIO_ADMIN_PASSWORD`）；未设置将拒绝启动，不会自动生成 |
 | `AISTUDIO_PROXY` | string | `""` | 出口代理地址，支持 `http://`、`https://` 或 `socks5://` |
 | `AISTUDIO_DATA_DIR` | string | `data/` | 主数据持久化根目录（Docker 下为 `/app/data`） |
 | `AISTUDIO_ACCOUNTS_DIR` | string | `data/accounts` | 账号持久化凭据目录 |
@@ -383,7 +391,7 @@ if response.function_calls:
 - **账号管理 (Accounts)**：支持 Cookie 单条与凭据包批量导入、自动探测多账号、业务分组与预设方案一键切换、手动切换活跃账号或重置冷却状态。
 - **调用记录 (Logs / `/logs`)**：展示最近 API 调用明细、状态、首字耗时与 429 冷却原因，支持按状态/模型/账号/关键字筛选与清空。
 - **系统设置 (Settings)**：在线编辑与热重载 `config.yaml`、查看本地 WAA IPC 引擎状态、管理 API Key 以及动态调整日志级别与请求转储开关。
-- **访问鉴权**：设置环境变量 `AISTUDIO_WEB_PASSWORD` 后自动开启登录鉴权守卫。
+- **访问鉴权**：必须设置环境变量 `AISTUDIO_WEB_PASSWORD`（或 `AISTUDIO_ADMIN_PASSWORD`）才能启动；未设置时服务会直接退出并提示，不会自动生成密码。
 
 ---
 

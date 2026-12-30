@@ -45,6 +45,14 @@ set "PORT_ARG=%AISTUDIO_PORT%"
 if "%PORT_ARG%"=="" set "PORT_ARG=8080"
 set "PATH=%USERPROFILE%\.local\bin;%USERPROFILE%\.cargo\bin;%PATH%"
 
+if "%AISTUDIO_WEB_PASSWORD%"=="" if "%AISTUDIO_ADMIN_PASSWORD%"=="" (
+    echo [aistudio-api] ERROR: AISTUDIO_WEB_PASSWORD is not set.
+    echo [aistudio-api] Refusing to start without console authentication; no password is auto-generated.
+    echo [aistudio-api] Set it first, e.g.: set AISTUDIO_WEB_PASSWORD=your-secret ^&^& start.bat
+    pause
+    exit /b 1
+)
+
 echo %* | findstr /C:"--port" >nul
 if errorlevel 1 (
     echo [aistudio-api] Starting server at http://localhost:%PORT_ARG% ...

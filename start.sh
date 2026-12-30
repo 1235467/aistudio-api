@@ -71,4 +71,10 @@ else
 fi
 
 echo "[start] 正在启动 aistudio-api (监听: ${HOST}:${PORT}, 管理面板: http://localhost:${PORT})..."
+if [ -z "${AISTUDIO_WEB_PASSWORD:-}" ] && [ -z "${AISTUDIO_ADMIN_PASSWORD:-}" ]; then
+  echo "[start] 错误: 未设置管理控制台密码 (AISTUDIO_WEB_PASSWORD)。" >&2
+  echo "[start] 出于安全考虑，本服务不再允许无鉴权启动，且不会自动生成密码。" >&2
+  echo "[start] 请设置后再启动，例如: AISTUDIO_WEB_PASSWORD=your-secret bash start.sh" >&2
+  exit 1
+fi
 exec uv run --no-sync python main.py server --host "${HOST}" --port "${PORT}"

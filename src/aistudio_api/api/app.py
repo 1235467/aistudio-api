@@ -54,6 +54,19 @@ setup_logging(str(_log_cfg.get("level", "INFO")))
 logger = get_logger("server")
 
 
+def ensure_web_password() -> None:
+    """强制要求设置管理控制台密码，未设置时拒绝启动服务。"""
+    if settings.auth_enabled:
+        return
+    message = (
+        "AISTUDIO_WEB_PASSWORD 未设置，拒绝启动：管理控制台与账号凭据接口会完全开放。"
+        "请设置 AISTUDIO_WEB_PASSWORD (或 AISTUDIO_ADMIN_PASSWORD) 后重新启动，"
+        "例如: AISTUDIO_WEB_PASSWORD=your-secret bash start.sh"
+    )
+    logger.error(message)
+    raise SystemExit(message)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     await waa_daemon.ensure_signer_ready()
@@ -240,6 +253,8 @@ def main():
     parser.add_argument("--host", default=settings.host)
     parser.add_argument("--port", type=int, default=settings.port)
     args = parser.parse_args()
+
+    ensure_web_password()
 
     import uvicorn
 

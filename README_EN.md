@@ -130,6 +130,13 @@ cd aistudio-api
 .\start.bat
 ```
 
+The console password is required before starting (startup is refused when unset):
+
+```bat
+set AISTUDIO_WEB_PASSWORD=your-secret
+.\start.bat
+```
+
 Open **`http://localhost:8080`** in your browser to access the Web Console.
 
 ---
@@ -140,10 +147,10 @@ Open **`http://localhost:8080`** in your browser to access the Web Console.
 git clone https://github.com/DeconstructedCube/aistudio-api.git
 cd aistudio-api
 bash install.sh
-bash start.sh
+AISTUDIO_WEB_PASSWORD=your-secret bash start.sh
 ```
 
-> Useful flags: `bash install.sh --start` (launch right after build), `bash install.sh --proxy http://127.0.0.1:7890`, `bash install.sh --rebuild`.
+> Useful flags: `bash install.sh --start` (launch right after build), `bash install.sh --proxy http://127.0.0.1:7890`, `bash install.sh --rebuild`. `AISTUDIO_WEB_PASSWORD` is required and never auto-generated.
 
 Open **`http://localhost:8080`** in your browser to access the Web Console.
 
@@ -152,13 +159,14 @@ Open **`http://localhost:8080`** in your browser to access the Web Console.
 ### Docker Deployment
 
 > [!NOTE]
-> The project's `Dockerfile` uses a multi-stage build that **automatically downloads dependencies and compiles** `waa-signer` inside the image. The container starts with the native local signing daemon enabled out of the box—no manual build steps required.
+> The project's `Dockerfile` uses a multi-stage build that **automatically downloads dependencies and compiles** `waa-signer` inside the image. The container starts with the native local signing daemon enabled out of the box—no manual build steps required. `AISTUDIO_WEB_PASSWORD` is required at start; the container refuses to start when unset and never auto-generates a password.
 
 ```bash
 docker run -d \
   --name aistudio-api \
   --restart unless-stopped \
   -p 8080:8080 \
+  -e AISTUDIO_WEB_PASSWORD=your-secret \
   -v aistudio-api-data:/app/data \
   ghcr.io/deconstructedcube/aistudio-api:latest
 ```
@@ -214,7 +222,7 @@ Open `http://localhost:8080` in your browser to access the Web Console.
 |---|---|---|---|
 | `AISTUDIO_PORT` | int | `8080` | HTTP service listening port |
 | `AISTUDIO_HOST` | string | `127.0.0.1` | HTTP service listen address (also `--host`; set `0.0.0.0` to expose on LAN/public) |
-| `AISTUDIO_WEB_PASSWORD` | string | `""` | Web Console access password (also checks `AISTUDIO_ADMIN_PASSWORD`) |
+| `AISTUDIO_WEB_PASSWORD` | string | `""` (required) | Web Console access password (also checks `AISTUDIO_ADMIN_PASSWORD`); startup is refused when unset and no password is auto-generated |
 | `AISTUDIO_PROXY` | string | `""` | Outbound proxy URL (`http://`, `https://`, or `socks5://`) |
 | `AISTUDIO_DATA_DIR` | string | `data/` | Main data directory for persistent files (`/app/data` in Docker) |
 | `AISTUDIO_ACCOUNTS_DIR` | string | `data/accounts` | Directory for storing account credentials |
@@ -383,7 +391,7 @@ The service includes a built-in static Web Console served at `http://localhost:8
 - **Accounts**: Import Cookie credentials (single text or bundle files), auto-probe multiple accounts, organize groups and one-click presets, switch the active account, or reset rate limits.
 - **Call Logs (`/logs`)**: Browse recent API call records with status, TTFT/duration, and 429 cooldown details, filterable by status, model, account, or keyword.
 - **Settings**: Online editor for `config.yaml` with instant hot-reloading, local WAA IPC signer status, API key management, and dynamic log/dump settings.
-- **Access Control**: Enable authentication by setting `AISTUDIO_WEB_PASSWORD`.
+- **Access Control**: `AISTUDIO_WEB_PASSWORD` (or `AISTUDIO_ADMIN_PASSWORD`) is required to start; the server exits with a clear error when unset and never auto-generates a password.
 
 ---
 
